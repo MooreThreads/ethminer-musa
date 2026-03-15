@@ -43,11 +43,7 @@ extern uint32_t musa_check_hash_suppl(
     int thr_id, uint32_t threads, uint32_t startNounce, uint32_t* d_inputHash, uint32_t foundnonce);
 extern void musaReportHardwareFailure(int thr_id, musaError_t error, const char* func);
 
-#ifndef __MUSA_ARCH__
-// define blockDim and threadIdx for host
-extern const dim3 blockDim;
-extern const uint3 threadIdx;
-#endif
+// blockDim and threadIdx are built-in on MUSA, no host declarations needed
 
 
 #ifndef SPH_C32

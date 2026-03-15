@@ -66,14 +66,33 @@ function(configureProject)
     endif()
 endfunction()
 
-hunter_add_package(Boost COMPONENTS system filesystem thread)
-find_package(Boost CONFIG REQUIRED COMPONENTS system filesystem thread)
+if(HUNTER_ENABLED)
+    hunter_add_package(Boost COMPONENTS system filesystem thread)
+    find_package(Boost CONFIG REQUIRED COMPONENTS system filesystem thread)
 
-hunter_add_package(jsoncpp)
-find_package(jsoncpp CONFIG REQUIRED)
+    hunter_add_package(jsoncpp)
+    find_package(jsoncpp CONFIG REQUIRED)
 
-hunter_add_package(ethash)
-find_package(ethash CONFIG REQUIRED)
+    hunter_add_package(ethash)
+    find_package(ethash CONFIG REQUIRED)
+else()
+    # Use system-installed packages when Hunter is disabled
+    find_package(Boost REQUIRED COMPONENTS system filesystem thread)
+    find_package(PkgConfig)
+    pkg_check_modules(JSONCPP REQUIRED jsoncpp)
+    # ethash needs to be built from source or installed separately
+    find_package(ethash CONFIG QUIET)
+    if(NOT ethash_FOUND)
+        # Build ethash in-tree if not found
+        include(FetchContent)
+        FetchContent_Declare(
+            ethash
+            GIT_REPOSITORY https://github.com/chfast/ethash.git
+            GIT_TAG v0.5.2
+        )
+        FetchContent_MakeAvailable(ethash)
+    endif()
+endif()
 
 configureProject()
 
