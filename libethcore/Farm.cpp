@@ -23,7 +23,11 @@
 #endif
 
 #if ETH_ETHASHCUDA
+#ifdef ETHMINER_USE_MUSA
+#include <libethash-musa/MUSAMiner.h>
+#else
 #include <libethash-cuda/CUDAMiner.h>
+#endif
 #endif
 
 #if ETH_ETHASHCPU
@@ -267,7 +271,11 @@ bool Farm::start()
             {
                 minerTelemetry.prefix = "cu";
                 m_miners.push_back(std::shared_ptr<Miner>(
+#ifdef ETHMINER_USE_MUSA
+                    new MUSAMiner(m_miners.size(), m_CUSettings, it->second)));
+#else
                     new CUDAMiner(m_miners.size(), m_CUSettings, it->second)));
+#endif
             }
 #endif
 #if ETH_ETHASHCL

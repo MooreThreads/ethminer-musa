@@ -29,7 +29,11 @@
 #include <libethash-cl/CLMiner.h>
 #endif
 #if ETH_ETHASHCUDA
+#ifdef ETHMINER_USE_MUSA
+#include <libethash-musa/MUSAMiner.h>
+#else
 #include <libethash-cuda/CUDAMiner.h>
+#endif
 #endif
 #if ETH_ETHASHCPU
 #include <libethash-cpu/CPUMiner.h>
@@ -513,7 +517,11 @@ public:
 #endif
 #if ETH_ETHASHCUDA
         if (m_minerType == MinerType::CUDA || m_minerType == MinerType::Mixed)
+#ifdef ETHMINER_USE_MUSA
+            MUSAMiner::enumDevices(m_DevicesCollection);
+#else
             CUDAMiner::enumDevices(m_DevicesCollection);
+#endif
 #endif
 #if ETH_ETHASHCPU
         if (m_minerType == MinerType::CPU)
