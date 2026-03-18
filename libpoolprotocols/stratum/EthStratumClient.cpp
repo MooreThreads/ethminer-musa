@@ -10,6 +10,7 @@
 #endif
 
 using boost::asio::ip::tcp;
+using boost::placeholders::_1;
 
 EthStratumClient::EthStratumClient(int worktimeout, int responsetimeout)
   : PoolClient(),

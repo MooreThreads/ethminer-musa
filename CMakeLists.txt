@@ -80,17 +80,46 @@ else()
     find_package(Boost REQUIRED COMPONENTS system filesystem thread)
     find_package(PkgConfig)
     pkg_check_modules(JSONCPP REQUIRED jsoncpp)
+    # Create jsoncpp_static imported target for compatibility with Hunter-style CMakeLists
+    if(NOT TARGET jsoncpp_static)
+        add_library(jsoncpp_static INTERFACE IMPORTED)
+        set_target_properties(jsoncpp_static PROPERTIES
+            INTERFACE_INCLUDE_DIRECTORIES "${JSONCPP_INCLUDE_DIRS}"
+            INTERFACE_LINK_LIBRARIES "${JSONCPP_LIBRARIES}"
+        )
+    endif()
+    # OpenSSL (needed by libpoolprotocols)
+    find_package(OpenSSL REQUIRED)
     # ethash needs to be built from source or installed separately
     find_package(ethash CONFIG QUIET)
     if(NOT ethash_FOUND)
         # Build ethash in-tree if not found
         include(FetchContent)
-        FetchContent_Declare(
-            ethash
-            GIT_REPOSITORY https://github.com/chfast/ethash.git
-            GIT_TAG v0.5.2
-        )
+        # Disable ethash sub-project tests and benchmarks to avoid Google Benchmark dependency
+        set(ETHASH_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+        set(ETHASH_BUILD_BENCHMARKS OFF CACHE BOOL "" FORCE)
+        set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+        # Try local cache first (for restricted-network Docker environments)
+        if(EXISTS "/workspace/DREAMPlace/ethminer/build/_deps/ethash-src/CMakeLists.txt")
+            FetchContent_Declare(
+                ethash
+                SOURCE_DIR /workspace/DREAMPlace/ethminer/build/_deps/ethash-src
+            )
+        else()
+            FetchContent_Declare(
+                ethash
+                GIT_REPOSITORY https://github.com/chfast/ethash.git
+                GIT_TAG v0.5.2
+            )
+        endif()
         FetchContent_MakeAvailable(ethash)
+        # FetchContent creates targets without namespace; add aliases for compatibility
+        if(TARGET ethash AND NOT TARGET ethash::ethash)
+            add_library(ethash::ethash ALIAS ethash)
+        endif()
+        if(TARGET keccak AND NOT TARGET ethash::keccak)
+            add_library(ethash::keccak ALIAS keccak)
+        endif()
     endif()
 endif()
 

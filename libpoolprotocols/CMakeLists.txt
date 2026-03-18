@@ -7,7 +7,9 @@ set(SOURCES
 	getwork/EthGetworkClient.h getwork/EthGetworkClient.cpp
 )
 
-hunter_add_package(OpenSSL)
+if(HUNTER_ENABLED)
+    hunter_add_package(OpenSSL)
+endif()
 find_package(OpenSSL REQUIRED)
 
 add_library(poolprotocols ${SOURCES})

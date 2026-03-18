@@ -13,7 +13,9 @@ if(MSVC)
 	target_sources(${EXECUTABLE} PRIVATE ethminer.rc)
 endif()
 
-hunter_add_package(CLI11)
+if(HUNTER_ENABLED)
+	hunter_add_package(CLI11)
+endif()
 find_package(CLI11 CONFIG REQUIRED)
 
 target_link_libraries(ethminer PRIVATE ethcore poolprotocols devcore ethminer-buildinfo CLI11::CLI11 Boost::system Boost::thread)

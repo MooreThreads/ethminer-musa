@@ -9,6 +9,7 @@ using namespace dev;
 using namespace eth;
 
 using boost::asio::ip::tcp;
+using boost::placeholders::_1;
 
 EthGetworkClient::EthGetworkClient(int worktimeout, unsigned farmRecheckPeriod)
   : PoolClient(),
